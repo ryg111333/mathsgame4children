@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="数学游戏">
+    <title>小学数学游戏</title>
+    <style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    max-width: 600px;
+    width: 100%;
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    color: #667eea;
+    font-size: 2.5em;
+    margin-bottom: 10px;
+}
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 开始界面 */
+.start-content {
+    text-align: center;
+}
+
+.start-content h2 {
+    color: #333;
+    margin-bottom: 10px;
+    font-size: 2em;
+}
+
+.start-content p {
+    color: #666;
+    margin-bottom: 30px;
+    font-size: 1.1em;
+}
+
+.game-types {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 30px;
+}
+
+@media (min-width: 768px) {
+    .game-types {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.game-type-btn {
+    padding: 20px;
+    font-size: 1.2em;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+}
+
+.game-type-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+}
+
+.game-type-btn:active {
+    transform: translateY(0);
+}
+
+/* 游戏界面 */
+.game-header {
+    margin-bottom: 30px;
+}
+
+.score-board {
+    display: flex;
+    justify-content: space-around;
+    background: #f5f5f5;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.score-item {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #333;
+}
+
+.score-item span:last-child {
+    color: #667eea;
+    font-size: 1.3em;
+}
+
+.game-controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.control-btn {
+    padding: 10px 20px;
+    font-size: 1em;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+}
+
+.submit-paper-btn {
+    background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+    color: white;
+}
+
+.submit-paper-btn:hover {
+    background: linear-gradient(135deg, #45a049 0%, #3d8b40 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+}
+
+.exit-btn {
+    background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+    color: white;
+}
+
+.exit-btn:hover {
+    background: linear-gradient(135deg, #d32f2f 0%, #c62828 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(244, 67, 54, 0.4);
+}
+
+.question-container {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.question {
+    font-size: 3em;
+    font-weight: bold;
+    color: #333;
+    margin: 40px 0;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.answer-container {
+    margin: 30px 0;
+}
+
+#answerInput {
+    width: 100%;
+    max-width: 300px;
+    padding: 15px 20px;
+    font-size: 1.5em;
+    text-align: center;
+    border: 3px solid #667eea;
+    border-radius: 10px;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+#answerInput:focus {
+    border-color: #764ba2;
+    box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+}
+
+.submit-btn {
+    margin-top: 20px;
+    padding: 15px 40px;
+    font-size: 1.2em;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.submit-btn:active {
+    transform: translateY(0);
+}
+
+.feedback {
+    margin-top: 20px;
+    font-size: 1.5em;
+    font-weight: bold;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.feedback.correct {
+    color: #4caf50;
+    animation: bounce 0.5s ease;
+}
+
+.feedback.incorrect {
+    color: #f44336;
+    animation: shake 0.5s ease;
+}
+
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-20px);
+    }
+}
+
+@keyframes shake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-10px);
+    }
+    75% {
+        transform: translateX(10px);
+    }
+}
+
+.retry-container {
+    margin-top: 20px;
+    padding: 15px;
+    background: #fff3cd;
+    border-radius: 10px;
+    border: 2px solid #ffc107;
+}
+
+.retry-container.hidden {
+    display: none;
+}
+
+.retry-container p {
+    color: #856404;
+    margin-bottom: 10px;
+    font-size: 1.1em;
+}
+
+.retry-btn {
+    padding: 10px 30px;
+    font-size: 1em;
+    background: #ffc107;
+    color: #333;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.retry-btn:hover {
+    background: #ffb300;
+    transform: translateY(-2px);
+}
+
+.progress-bar {
+    width: 100%;
+    height: 10px;
+    background: #e0e0e0;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+/* 结果界面 */
+.result-content {
+    text-align: center;
+}
+
+.result-content h2 {
+    color: #333;
+    margin-bottom: 30px;
+    font-size: 2em;
+}
+
+.final-score {
+    font-size: 2em;
+    font-weight: bold;
+    color: #667eea;
+    margin: 30px 0;
+}
+
+.final-score span {
+    font-size: 1.5em;
+}
+
+.result-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 40px;
+}
+
+.action-btn {
+    padding: 15px 30px;
+    font-size: 1.1em;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .container {
+        padding: 20px;
+        margin: 10px;
+    }
+
+    header h1 {
+        font-size: 2em;
+    }
+
+    .question {
+        font-size: 2.5em;
+        margin: 30px 0;
+    }
+
+    #answerInput {
+        font-size: 1.3em;
+        padding: 12px 15px;
+    }
+
+    .game-types {
+        grid-template-columns: 1fr;
+    }
+
+    .game-controls {
+        flex-direction: column;
+    }
+
+    .control-btn {
+        width: 100%;
+    }
+
+    .result-buttons {
+        flex-direction: column;
+    }
+
+    .action-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    header h1 {
+        font-size: 1.5em;
+    }
+
+    .question {
+        font-size: 2em;
+    }
+
+    .score-item {
+        font-size: 1em;
+    }
+
+    .score-item span:last-child {
+        font-size: 1.1em;
+    }
+}
+
+/* 动画效果 */
+@keyframes celebrate {
+    0%, 100% {
+        transform: scale(1) rotate(0deg);
+    }
+    25% {
+        transform: scale(1.1) rotate(-5deg);
+    }
+    75% {
+        transform: scale(1.1) rotate(5deg);
+    }
+}
+
+.celebrate {
+    animation: celebrate 0.6s ease;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧮 小学数学游戏</h1>
+        </header>
+
+        <!-- 开始界面 -->
+        <div id="startScreen" class="screen active">
+            <div class="start-content">
+                <h2>欢迎来到数学游戏！</h2>
+                <p>选择游戏类型开始挑战</p>
+                <div class="game-types">
+                    <button class="game-type-btn" data-type="1-add">1位数加法</button>
+                    <button class="game-type-btn" data-type="1-sub">1位数减法</button>
+                    <button class="game-type-btn" data-type="1-mul">1位数乘法</button>
+                    <button class="game-type-btn" data-type="1-div">1位数除法</button>
+                    <button class="game-type-btn" data-type="2-add">2位数加法</button>
+                    <button class="game-type-btn" data-type="2-sub">2位数减法</button>
+                    <button class="game-type-btn" data-type="2-mul">2位数乘法</button>
+                    <button class="game-type-btn" data-type="2-div">2位数除法</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏界面 -->
+        <div id="gameScreen" class="screen">
+            <div class="game-header">
+                <div class="score-board">
+                    <div class="score-item">
+                        <span>得分：</span>
+                        <span id="currentScore">0</span>
+                    </div>
+                    <div class="score-item">
+                        <span>题目：</span>
+                        <span id="questionNumber">1/10</span>
+                    </div>
+                </div>
+                <div class="game-controls">
+                    <button id="submitPaperBtn" class="control-btn submit-paper-btn">交卷</button>
+                    <button id="exitBtn" class="control-btn exit-btn">退出</button>
+                </div>
+            </div>
+
+            <div class="question-container">
+                <div id="question" class="question"></div>
+                <div class="answer-container">
+                    <input type="number" id="answerInput" placeholder="输入答案" autocomplete="off" inputmode="numeric" pattern="[0-9]*">
+                    <button id="submitBtn" class="submit-btn">提交答案</button>
+                </div>
+                <div id="feedback" class="feedback"></div>
+                <div id="retryContainer" class="retry-container hidden">
+                    <p>答案不正确，再试一次吧！</p>
+                    <button id="retryBtn" class="retry-btn">重试</button>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- 结果界面 -->
+        <div id="resultScreen" class="screen">
+            <div class="result-content">
+                <h2 id="resultTitle">游戏结束！</h2>
+                <div class="final-score">
+                    <p>最终得分：<span id="finalScore">0</span> / 10</p>
+                </div>
+                <div class="result-buttons">
+                    <button id="playAgainBtn" class="action-btn">再玩一次</button>
+                    <button id="backToMenuBtn" class="action-btn">返回菜单</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+// 游戏状态
+let gameState = {
+    gameType: null,
+    currentQuestion: 0,
+    totalQuestions: 10,
+    score: 0,
+    questions: [],
+    currentAnswer: null,
+    hasRetried: false
+};
+
+// 音频上下文（用于生成音效）
+let audioContext = null;
+
+// 初始化
+document.addEventListener('DOMContentLoaded', function() {
+    initializeAudio();
+    setupEventListeners();
+    setupPWA();
+});
+
+// 设置PWA功能（动态创建manifest和Service Worker）
+function setupPWA() {
+    // 创建manifest.json的Blob URL
+    const manifest = {
+        name: "小学数学游戏",
+        short_name: "数学游戏",
+        description: "一个适合小学生的数学练习游戏，支持加减乘除运算",
+        start_url: window.location.href,
+        display: "standalone",
+        background_color: "#667eea",
+        theme_color: "#667eea",
+        orientation: "portrait",
+        icons: [
+            {
+                src: createDefaultIcon(192),
+                sizes: "192x192",
+                type: "image/svg+xml",
+                purpose: "any maskable"
+            },
+            {
+                src: createDefaultIcon(512),
+                sizes: "512x512",
+                type: "image/svg+xml",
+                purpose: "any maskable"
+            }
+        ]
+    };
+
+    // 创建manifest链接
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const manifestUrl = URL.createObjectURL(manifestBlob);
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = manifestUrl;
+    document.head.appendChild(manifestLink);
+
+    // 注册Service Worker
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+            const swCode = `
+const CACHE_NAME = 'mathgame-pwa-v1';
+const urlsToCache = [
+    '${window.location.href}'
+];
+
+self.addEventListener('install', function(event) {
+    event.waitUntil(
+        caches.open(CACHE_NAME)
+            .then(function(cache) {
+                return cache.addAll(urlsToCache);
+            })
+    );
+});
+
+self.addEventListener('fetch', function(event) {
+    event.respondWith(
+        caches.match(event.request)
+            .then(function(response) {
+                return response || fetch(event.request);
+            })
+    );
+});
+            `;
+            
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(swBlob);
+            
+            navigator.serviceWorker.register(swUrl)
+                .then(function(registration) {
+                    console.log('Service Worker 注册成功:', registration.scope);
+                })
+                .catch(function(error) {
+                    console.log('Service Worker 注册失败:', error);
+                });
+        });
+    }
+}
+
+// 创建默认图标（SVG格式）
+function createDefaultIcon(size) {
+    const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <rect width="${size}" height="${size}" fill="#667eea" rx="${size * 0.2}"/>
+    <text x="50%" y="50%" font-family="Arial, sans-serif" font-size="${size * 0.4}" font-weight="bold" 
+          fill="white" text-anchor="middle" dominant-baseline="central">🧮</text>
+</svg>
+    `.trim();
+    return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+}
+
+// 初始化音频上下文
+function initializeAudio() {
+    try {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) {
+        console.log('音频上下文初始化失败，将使用备用方案');
+    }
+}
+
+// 设置事件监听器
+function setupEventListeners() {
+    // 游戏类型选择按钮
+    document.querySelectorAll('.game-type-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const gameType = this.getAttribute('data-type');
+            startGame(gameType);
+        });
+    });
+
+    // 提交答案按钮
+    document.getElementById('submitBtn').addEventListener('click', checkAnswer);
+
+    // 重试按钮
+    document.getElementById('retryBtn').addEventListener('click', retryAnswer);
+
+    // 再玩一次按钮
+    document.getElementById('playAgainBtn').addEventListener('click', function() {
+        startGame(gameState.gameType);
+    });
+
+    // 返回菜单按钮
+    document.getElementById('backToMenuBtn').addEventListener('click', function() {
+        showScreen('startScreen');
+    });
+
+    // 交卷按钮
+    document.getElementById('submitPaperBtn').addEventListener('click', submitPaper);
+
+    // 退出按钮
+    document.getElementById('exitBtn').addEventListener('click', exitGame);
+
+    // 回车键提交答案
+    document.getElementById('answerInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            checkAnswer();
+        }
+    });
+}
+
+// 开始游戏
+function startGame(gameType) {
+    gameState.gameType = gameType;
+    gameState.currentQuestion = 0;
+    gameState.score = 0;
+    gameState.questions = [];
+    gameState.hasRetried = false;
+
+    // 生成所有题目
+    for (let i = 0; i < gameState.totalQuestions; i++) {
+        gameState.questions.push(generateQuestion(gameType));
+    }
+
+    // 更新UI
+    updateScore();
+    showScreen('gameScreen');
+    showQuestion();
+}
+
+// 生成题目
+function generateQuestion(gameType) {
+    let num1, num2, answer, question;
+
+    switch (gameType) {
+        case '1-add': // 1位数加法（允许0）
+            num1 = Math.floor(Math.random() * 10); // 0-9
+            num2 = Math.floor(Math.random() * 10); // 0-9
+            answer = num1 + num2;
+            question = `${num1} + ${num2} = ?`;
+            break;
+
+        case '1-sub': // 1位数减法（允许0，减数不大于被减数）
+            num1 = Math.floor(Math.random() * 10); // 0-9
+            num2 = Math.floor(Math.random() * (num1 + 1)); // 0到num1，确保结果非负
+            answer = num1 - num2;
+            question = `${num1} - ${num2} = ?`;
+            break;
+
+        case '1-mul': // 1位数乘法
+            num1 = Math.floor(Math.random() * 10); // 0-9
+            num2 = Math.floor(Math.random() * 10); // 0-9
+            answer = num1 * num2;
+            question = `${num1} × ${num2} = ?`;
+            break;
+
+        case '1-div': // 1位数除法（被除数须能被除数整除，且两个操作数都必须是1位数）
+            num2 = Math.floor(Math.random() * 9) + 1; // 除数：1-9（不能为0）
+            // 确保被除数不超过9（1位数）
+            const maxQuotient1 = Math.floor(9 / num2); // 最大商，确保被除数 ≤ 9
+            const quotient = Math.floor(Math.random() * (maxQuotient1 + 1)); // 商：0到maxQuotient1
+            num1 = num2 * quotient; // 被除数 = 除数 × 商
+            answer = quotient;
+            question = `${num1} ÷ ${num2} = ?`;
+            break;
+
+        case '2-add': // 2位数加法（允许0）
+            num1 = Math.floor(Math.random() * 100); // 0-99
+            num2 = Math.floor(Math.random() * 100); // 0-99
+            answer = num1 + num2;
+            question = `${num1} + ${num2} = ?`;
+            break;
+
+        case '2-sub': // 2位数减法（允许0，减数不大于被减数）
+            num1 = Math.floor(Math.random() * 100); // 0-99
+            num2 = Math.floor(Math.random() * (num1 + 1)); // 0到num1，确保结果非负
+            answer = num1 - num2;
+            question = `${num1} - ${num2} = ?`;
+            break;
+
+        case '2-mul': // 2位数乘法
+            num1 = Math.floor(Math.random() * 90) + 10; // 10-99
+            num2 = Math.floor(Math.random() * 90) + 10; // 10-99
+            answer = num1 * num2;
+            question = `${num1} × ${num2} = ?`;
+            break;
+
+        case '2-div': // 2位数除法（被除数须能被除数整除，且两个操作数都必须是2位数）
+            num2 = Math.floor(Math.random() * 90) + 10; // 除数：10-99
+            // 确保被除数不超过99（2位数）
+            const maxQuotient2 = Math.floor(99 / num2); // 最大商，确保被除数 ≤ 99
+            const quotient2 = Math.floor(Math.random() * maxQuotient2) + 1; // 商：1到maxQuotient2
+            num1 = num2 * quotient2; // 被除数 = 除数 × 商
+            answer = quotient2;
+            question = `${num1} ÷ ${num2} = ?`;
+            break;
+
+        default:
+            return null;
+    }
+
+    return {
+        question: question,
+        answer: answer
+    };
+}
+
+// 显示题目
+function showQuestion() {
+    const question = gameState.questions[gameState.currentQuestion];
+    document.getElementById('question').textContent = question.question;
+    document.getElementById('answerInput').value = '';
+    document.getElementById('answerInput').focus();
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('retryContainer').classList.add('hidden');
+    gameState.hasRetried = false;
+
+    // 更新题目编号
+    document.getElementById('questionNumber').textContent = 
+        `${gameState.currentQuestion + 1}/${gameState.totalQuestions}`;
+
+    // 更新进度条
+    const progress = ((gameState.currentQuestion + 1) / gameState.totalQuestions) * 100;
+    document.getElementById('progressFill').style.width = progress + '%';
+}
+
+// 检查答案
+function checkAnswer() {
+    const input = document.getElementById('answerInput');
+    const userAnswer = parseInt(input.value);
+
+    if (isNaN(userAnswer)) {
+        alert('请输入一个数字！');
+        return;
+    }
+
+    const question = gameState.questions[gameState.currentQuestion];
+    const isCorrect = userAnswer === question.answer;
+
+    if (isCorrect) {
+        handleCorrectAnswer();
+    } else {
+        handleIncorrectAnswer();
+    }
+}
+
+// 处理正确答案
+function handleCorrectAnswer() {
+    const feedback = document.getElementById('feedback');
+    
+    if (!gameState.hasRetried) {
+        // 第一次答对，得1分
+        gameState.score += 1;
+        feedback.textContent = '🎉 太棒了！得1分！';
+        playSuccessSound();
+    } else {
+        // 重答答对，得0.5分
+        gameState.score += 0.5;
+        feedback.textContent = '👍 很好！重答答对得0.5分！';
+        playSuccessSound();
+    }
+
+    feedback.className = 'feedback correct';
+    document.getElementById('retryContainer').classList.add('hidden');
+    
+    // 添加庆祝动画
+    document.getElementById('question').classList.add('celebrate');
+
+    updateScore();
+
+    // 延迟后进入下一题
+    setTimeout(() => {
+        nextQuestion();
+    }, 1500);
+}
+
+// 处理错误答案
+function handleIncorrectAnswer() {
+    const feedback = document.getElementById('feedback');
+    feedback.textContent = '❌ 答案不正确';
+    feedback.className = 'feedback incorrect';
+    playErrorSound();
+
+    // 如果已经重试过，直接进入下一题
+    if (gameState.hasRetried) {
+        document.getElementById('retryContainer').classList.add('hidden');
+        updateScore();
+        
+        // 延迟后进入下一题
+        setTimeout(() => {
+            nextQuestion();
+        }, 1500);
+    } else {
+        // 显示重试选项
+        document.getElementById('retryContainer').classList.remove('hidden');
+    }
+}
+
+// 重试答案
+function retryAnswer() {
+    gameState.hasRetried = true;
+    document.getElementById('answerInput').value = '';
+    document.getElementById('answerInput').focus();
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('feedback').className = 'feedback';
+}
+
+// 下一题
+function nextQuestion() {
+    gameState.currentQuestion++;
+    document.getElementById('question').classList.remove('celebrate');
+
+    if (gameState.currentQuestion >= gameState.totalQuestions) {
+        // 游戏结束
+        showResult();
+    } else {
+        showQuestion();
+    }
+}
+
+// 交卷
+function submitPaper() {
+    if (confirm('确定要交卷吗？将统计当前得分并结束游戏。')) {
+        showResult();
+    }
+}
+
+// 退出游戏
+function exitGame() {
+    if (confirm('确定要退出吗？当前进度将不会保存。')) {
+        showScreen('startScreen');
+    }
+}
+
+// 显示结果
+function showResult() {
+    const totalPossible = gameState.totalQuestions;
+    document.getElementById('finalScore').textContent = gameState.score.toFixed(1);
+    document.getElementById('resultTitle').textContent = 
+        gameState.currentQuestion < gameState.totalQuestions ? '提前交卷！' : '游戏结束！';
+    showScreen('resultScreen');
+    
+    // 播放完成音效
+    playCompleteSound();
+}
+
+// 更新分数
+function updateScore() {
+    document.getElementById('currentScore').textContent = gameState.score.toFixed(1);
+}
+
+// 显示屏幕
+function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+    });
+    document.getElementById(screenId).classList.add('active');
+}
+
+// 播放成功音效
+function playSuccessSound() {
+    if (!audioContext) {
+        initializeAudio();
+        if (!audioContext) return;
+    }
+
+    try {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        // 播放愉快的音调
+        oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+        oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+        oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.3);
+    } catch (e) {
+        console.log('音效播放失败');
+    }
+}
+
+// 播放错误音效
+function playErrorSound() {
+    if (!audioContext) {
+        initializeAudio();
+        if (!audioContext) return;
+    }
+
+    try {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        // 播放低沉的音调
+        oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.2);
+
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.2);
+    } catch (e) {
+        console.log('音效播放失败');
+    }
+}
+
+// 播放完成音效
+function playCompleteSound() {
+    if (!audioContext) {
+        initializeAudio();
+        if (!audioContext) return;
+    }
+
+    try {
+        // 播放一段旋律
+        const notes = [523.25, 587.33, 659.25, 698.46, 783.99]; // C D E F G
+        notes.forEach((freq, index) => {
+            setTimeout(() => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = freq;
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.2);
+            }, index * 100);
+        });
+    } catch (e) {
+        console.log('音效播放失败');
+    }
+}
+    </script>
+</body>
+</html>
+
